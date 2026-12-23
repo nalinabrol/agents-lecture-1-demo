@@ -1,0 +1,17 @@
+=== PART A: two separate calls ===
+
+Me:    My name is Riya.
+Model: Hello Riya! It's nice to meet you. How can I assist you today? Whether it's answering questions, providing information, or discussing any topic you're interested in, feel free to let me know.
+
+Me:    What is my name?
+Model: I don't have the information about who you are, so I won't know your name without you telling me or me being provided with that information directly. My purpose is to assist you once I know more about you and your needs. Could you please provide some context so I can help better?
+
+=== PART B: one list that we keep and resend ===
+
+Me:    My name is Riya.
+Model: Hello Riya! It's nice to meet you. How can I assist you today? Whether it's helping with studies, answering questions, or just having a conversation about anything that interests you, I'm here to help. What would you like to discuss or do?
+
+Me:    What is my name?
+Model: Your name is Riya.
+
+Messages in the list now: 4

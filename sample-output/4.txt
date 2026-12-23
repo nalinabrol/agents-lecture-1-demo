@@ -1,0 +1,74 @@
+STEP 1: we send the question AND the list of tools
+
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "What files are in my marks-app folder?"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "list_files",
+        "description": "List the names of the files in a folder.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "The folder to look in"
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      }
+    }
+  ]
+}
+
+========================================
+
+STEP 2: the model replies with a request, not an answer
+
+{
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+    {
+      "id": "call_vi5t67e0",
+      "type": "function",
+      "function": {
+        "name": "list_files",
+        "arguments": "{\"path\":\"marks-app\"}"
+      }
+    }
+  ]
+}
+
+>>> Has anything run yet?
+
+========================================
+
+STEP 3: OUR code runs the tool
+
+Running list_files with { path: 'marks-app' }
+README.md
+marks.js
+marks.test.js
+package.json
+
+========================================
+
+STEP 4: we send the result back, and the model answers
+
+The following files are in your 'marks-app' folder:
+- README.md
+- marks.js
+- marks.test.js
+- package.json
+
+Would you like more information on any of these files?

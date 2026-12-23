@@ -1,0 +1,26 @@
+--- THE RAW REPLY ---
+{
+  "id": "chatcmpl-992",
+  "object": "chat.completion",
+  "created": 1797905567,
+  "model": "qwen2.5:3b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "A variable is a symbolic name that refers to an value of some kind, which can be altered during the execution of a program."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 39,
+    "completion_tokens": 27,
+    "total_tokens": 66
+  }
+}
+
+--- JUST THE TEXT ---
+A variable is a symbolic name that refers to an value of some kind, which can be altered during the execution of a program.
