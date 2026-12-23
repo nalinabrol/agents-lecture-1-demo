@@ -26,7 +26,10 @@ Plain JavaScript on Node. Nothing to install with npm.
 | 3 | `npm run 3` | One question, three system prompts |
 | 4 | `npm run 4` | One tool call in four steps. Press Enter to move on |
 
-`4-tool-call.js` is for the teacher. Students write their own in Lecture 2.
+Read the files in order: each one adds one new idea, and ends with something to try.
+
+`llm.js` is demo 1 inside a function, so demos 2 to 4 can reuse it. `pause.js` only
+waits for the Enter key; you can skip it.
 
 ### Opening demo
 
@@ -52,6 +55,7 @@ the same sentence.
 | Status 429 | Too many requests. Wait a minute, or change `LLM_MODEL` |
 | Status 404 | The model was removed. Pick another from https://openrouter.ai/models |
 | Demo 4 says the model did not ask for the tool | Run it again, or use a stronger model |
+| Demo 4 stops with `ENOENT` | The model asked for a folder that does not exist. Run it again |
 | No network | Show the files in `sample-output/` |
 
 Free models allow 20 requests a minute and 50 a day (checked December 2026). Running

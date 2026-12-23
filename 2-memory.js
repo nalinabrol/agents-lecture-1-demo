@@ -1,32 +1,37 @@
 // DEMO 2: the model has no memory. Our code does the remembering.
 // Run: npm run 2
 
-import { callLLM } from "./llm.js";
+import { callLLM } from "./llm.js"; // demo 1, inside a function
 
-console.log("=== PART A: two separate calls ===\n");
+// ---------- PART A: two separate calls ----------
+console.log("=== PART A: two separate calls ===");
 
-const helloA = [{ role: "user", content: "My name is Riya." }];
+const firstList = [{ role: "user", content: "My name is Riya." }];
+const replyA1 = await callLLM(firstList);
 console.log("Me:    My name is Riya.");
-console.log("Model: " + (await callLLM(helloA)).content);
+console.log("Model:", replyA1.content);
 
-const questionA = [{ role: "user", content: "What is my name?" }];
-console.log("\nMe:    What is my name?");
-console.log("Model: " + (await callLLM(questionA)).content);
+// This is a new list, so the model never sees the first message.
+const secondList = [{ role: "user", content: "What is my name?" }];
+const replyA2 = await callLLM(secondList);
+console.log("Me:    What is my name?");
+console.log("Model:", replyA2.content);
 
-console.log("\n=== PART B: one list that we keep and resend ===\n");
+// ---------- PART B: one list that we keep ----------
+console.log("\n=== PART B: one list that we keep ===");
 
-const messages = [];
-
-messages.push({ role: "user", content: "My name is Riya." });
+const messages = [{ role: "user", content: "My name is Riya." }];
+const replyB1 = await callLLM(messages);
 console.log("Me:    My name is Riya.");
-const first = await callLLM(messages);
-messages.push(first); // remember what the model said
-console.log("Model: " + first.content);
+console.log("Model:", replyB1.content);
 
+// Add the reply and the next question to the SAME list.
+messages.push(replyB1);
 messages.push({ role: "user", content: "What is my name?" });
-console.log("\nMe:    What is my name?");
-const second = await callLLM(messages); // sends the WHOLE list
-messages.push(second);
-console.log("Model: " + second.content);
 
-console.log("\nMessages in the list now: " + messages.length);
+// Now we send all three messages, so the model can see the name.
+const replyB2 = await callLLM(messages);
+console.log("Me:    What is my name?");
+console.log("Model:", replyB2.content);
+
+// TRY THIS: change Riya to your own name and run it again.

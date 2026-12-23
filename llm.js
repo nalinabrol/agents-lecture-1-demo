@@ -1,5 +1,6 @@
-// The same fetch as demo 1, wrapped in a function so we can reuse it.
-// It takes the list of messages and returns the model's reply message.
+// This is demo 1 inside a function, so the other demos can reuse it.
+// Give it the list of messages. It gives back the model's reply.
+// tools is only used in demo 4. The other demos leave it out.
 
 export async function callLLM(messages, tools) {
   const response = await fetch(process.env.LLM_URL, {
@@ -8,17 +9,18 @@ export async function callLLM(messages, tools) {
       "Authorization": "Bearer " + process.env.LLM_API_KEY,
       "Content-Type": "application/json",
     },
-    // If tools is undefined, JSON.stringify leaves it out.
-    body: JSON.stringify({ model: process.env.LLM_MODEL, messages, tools }),
+    body: JSON.stringify({
+      model: process.env.LLM_MODEL,
+      messages: messages,
+      tools: tools,
+    }),
   });
-
   const data = await response.json();
 
-  if (!response.ok || !data.choices) {
-    console.log("The request failed with status " + response.status + ":");
-    console.log(JSON.stringify(data.error ?? data, null, 2));
-    if (response.status === 401) console.log("Check LLM_API_KEY in your .env file.");
-    if (response.status === 429) console.log("Too many requests. Wait a minute, or change LLM_MODEL in .env.");
+  // If there is no reply inside, show what went wrong and stop.
+  if (!data.choices) {
+    console.log("The request failed. Look up status " + response.status + " in README.md.");
+    console.log(data);
     process.exit(1);
   }
 
