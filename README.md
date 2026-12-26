@@ -69,6 +69,7 @@ providers may store it.
 | 2 | `npm run 2` | The model forgets; resending the list fixes it |
 | 3 | `npm run 3` | One question, three system prompts |
 | 4 | `npm run 4` | One tool call in four steps. Press Enter to move on |
+| 5 | `npm run 5 -- "your question"` | Starter code for the agent you build in `ISSUES.md`. Check it with `npm run 5-test` |
 
 Read the files in order: each one adds one new idea, and ends with something to try.
 Running all four once uses 10 requests.

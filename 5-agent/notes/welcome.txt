@@ -1,0 +1,2 @@
+Welcome! This is a note in 5-agent/notes/.
+The note tools (Tasks 15 and 16) may read and write files in this folder, and nowhere else.
