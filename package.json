@@ -7,6 +7,8 @@
     "1": "node --env-file=.env 1-one-call.js",
     "2": "node --env-file=.env 2-memory.js",
     "3": "node --env-file=.env 3-system-prompt.js",
-    "4": "node --env-file=.env 4-tool-call.js"
+    "4": "node --env-file=.env 4-tool-call.js",
+    "5": "node --env-file=.env 5-agent/agent.js",
+    "5-test": "node --test 5-agent/agent.test.js"
   }
 }
