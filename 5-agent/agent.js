@@ -1,18 +1,36 @@
-// THE PROGRAM YOU RUN.   npm run 5 -- "What is 347 times 89?"
-// Task 6 adds a system prompt. Task 7 turns this into a chat that remembers.
-
 import { tools } from "./load-tools.js";
 import { runAgent } from "./agent-loop.js";
+import readline from "node:readline";
 
-// Everything typed after "npm run 5 --" is the question.
+const systemPrompt = {
+  role: "system",
+  content: `You are a helpful assistant.
+- Use tools for exact math, dates/time, live data, and notes.
+- Answer normal questions directly.
+- If a tool returns "Error:", fix the input and try once more.`,
+};
+
+const messages = [systemPrompt];
+
+// If a question is passed on the command line, answer it once and exit.
 const question = process.argv.slice(2).join(" ");
-if (question === "") {
-  console.log('Ask a question: npm run 5 -- "What is 347 times 89?"');
+if (question !== "") {
+  messages.push({ role: "user", content: question });
+  const answer = await runAgent(messages, tools);
+  console.log("\n" + answer);
   process.exit();
 }
 
-// TODO Task 6: put a { role: "system" } message first in this list.
-const messages = [{ role: "user", content: question }];
+// Otherwise, start a chat loop.
+const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+console.log("Chat started. Type 'exit' to quit.");
+rl.setPrompt("> ");
+rl.prompt();
 
-const answer = await runAgent(messages, tools);
-console.log("\n" + answer);
+rl.on("line", async (line) => {
+  if (line.trim().toLowerCase() === "exit") process.exit();
+  messages.push({ role: "user", content: line });
+  const answer = await runAgent(messages, tools);
+  console.log("\n" + answer + "\n");
+  rl.prompt();
+});

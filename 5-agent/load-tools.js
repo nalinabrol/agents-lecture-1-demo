@@ -7,7 +7,13 @@
 // Made a new tool file in tools/? Import it here, and add it to the list.
 
 import * as calculator from "./tools/calculator.js";
+import * as get_current_time from "./tools/get_current_time.js";
+import * as unit_converter from "./tools/unit_converter.js";
+import * as text_stats from "./tools/text_stats.js";
 
 export const tools = [
   calculator,
+  get_current_time,
+  unit_converter,
+  text_stats,
 ];
