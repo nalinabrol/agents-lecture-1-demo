@@ -12,7 +12,15 @@ if (question === "") {
 }
 
 // TODO Task 6: put a { role: "system" } message first in this list.
-const messages = [{ role: "user", content: question }];
+const systemPrompt = {
+  role: "system",
+  content: `You are a helpful assistant.
+- Use tools for exact math, dates/time, live data, and notes.
+- Answer normal questions directly.
+- If a tool returns "Error:", fix the input and try once more.`,
+};
+
+const messages = [systemPrompt, { role: "user", content: question }];
 
 const answer = await runAgent(messages, tools);
 console.log("\n" + answer);
