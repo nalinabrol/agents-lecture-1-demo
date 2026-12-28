@@ -11,8 +11,22 @@ if (question === "") {
   process.exit();
 }
 
-// TODO Task 6: put a { role: "system" } message first in this list.
-const messages = [{ role: "user", content: question }];
+// Instruct the model on when to call tools vs. answer directly.
+const systemPrompt = [
+  "You are a helpful assistant with access to tools.",
+  "Always use tools for:",
+  "- exact mathematical calculations",
+  "- dates and time",
+  "- live data",
+  "- retrieving or working with notes",
+  "Answer ordinary conversational questions directly without calling tools.",
+  'If a tool returns an error beginning with "Error:", fix the input and retry once. Do not retry more than once.',
+].join("\n");
+
+const messages = [
+  { role: "system", content: systemPrompt },
+  { role: "user", content: question },
+];
 
 const answer = await runAgent(messages, tools);
 console.log("\n" + answer);
