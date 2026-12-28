@@ -29,7 +29,9 @@ Each issue has a `Part A`, `Part B` or `Part C` label. Click one on the issues p
    npm run 5 -- "your test question"     # asks the real agent (needs your .env, see README.md)
    ```
    💡 An agent makes several model calls per question. On the free OpenRouter model (50 requests a day), use `npm run 5-test` while you code, and the real agent only to check your work. Or use Ollama.
-5. Push, and open a Pull Request **inside your own fork** (`task-<number>` → your `main`).
+5. Push your branch (`git push -u origin task-<number>`), then open a Pull Request **on this repo**:
+   `task-<number>` in your fork → `main` of `nalinabrol/agents-lecture-1-demo`. GitHub picks this by default
+   when you click **Compare & pull request**. Title it `Task <number>: <your name>`.
 6. On the task's issue page in the **main repo**, comment: `Done: <link to your PR>`.
 7. Read a few other students' solutions in the same thread. That's how you learn the most.
 
