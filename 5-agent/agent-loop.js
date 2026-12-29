@@ -23,24 +23,24 @@ export async function runAgent(messages, tools, callModel = callLLM) {
   messages.push(reply);
 
   // No tool asked for? Then this is the answer.
-  if (!reply.tool_calls) {
+  if (!reply.tool_calls || reply.tool_calls.length === 0) {
     return reply.content;
   }
 
-  // TODO Task 2: this only runs the FIRST tool call. Run all of them.
-  const toolCall = reply.tool_calls[0];
+  // Run every tool call requested in this reply.
+  for (const toolCall of reply.tool_calls) {
+    // TODO Task 3: what if the model asks for a tool we don't have?
+    const tool = byName[toolCall.function.name];
 
-  // TODO Task 3: what if the model asks for a tool we don't have?
-  const tool = byName[toolCall.function.name];
+    // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
+    const input = JSON.parse(toolCall.function.arguments); // text -> object
+    const result = await tool.run(input); // await, because some tools use fetch()
 
-  // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
-  const input = JSON.parse(toolCall.function.arguments); // text -> object
-  const result = await tool.run(input); // await, because some tools use fetch()
+    // TODO Task 5: print what was called and what came back.
 
-  // TODO Task 5: print what was called and what came back.
-
-  // Give the result back. The id says which request it answers.
-  messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
+    // Give the result back. The id says which request it answers.
+    messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
+  }
 
   // Ask again, so the model can use the result in its answer.
   const answer = await callModel(messages, definitions);
