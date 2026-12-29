@@ -33,9 +33,28 @@ export async function runAgent(messages, tools, callModel = callLLM) {
   // TODO Task 3: what if the model asks for a tool we don't have?
   const tool = byName[toolCall.function.name];
 
-  // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
-  const input = JSON.parse(toolCall.function.arguments); // text -> object
-  const result = await tool.run(input); // await, because some tools use fetch()
+  // Parse the tool arguments and run the tool safely so one bad step never crashes the agent.
+  let input;
+  let result;
+  let parsed = false;
+
+  try {
+    input = JSON.parse(toolCall.function.arguments); // text -> object
+    parsed = true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    result = 'Error: invalid JSON arguments for "' + toolCall.function.name + '": ' + message;
+  }
+
+  if (parsed) {
+    try {
+      const output = await tool.run(input); // await, because some tools use fetch()
+      result = String(output);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      result = 'Error: tool "' + toolCall.function.name + '" failed: ' + message;
+    }
+  }
 
   // TODO Task 5: print what was called and what came back.
 
