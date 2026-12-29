@@ -30,12 +30,23 @@ export async function runAgent(messages, tools, callModel = callLLM) {
   // TODO Task 2: this only runs the FIRST tool call. Run all of them.
   const toolCall = reply.tool_calls[0];
 
-  // TODO Task 3: what if the model asks for a tool we don't have?
-  const tool = byName[toolCall.function.name];
+  // Check that the requested tool actually exists before trying to run it.
+  const name = toolCall.function.name;
+  const tool = Object.hasOwn(byName, name) ? byName[name] : undefined;
+  let result;
 
-  // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
-  const input = JSON.parse(toolCall.function.arguments); // text -> object
-  const result = await tool.run(input); // await, because some tools use fetch()
+  if (!tool) {
+    const availableTools = Object.keys(byName).join(", ") || "none";
+    result =
+      'Error: there is no tool named "' +
+      name +
+      '". Available tools: ' +
+      availableTools;
+  } else {
+    // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
+    const input = JSON.parse(toolCall.function.arguments); // text -> object
+    result = await tool.run(input); // await, because some tools use fetch()
+  }
 
   // TODO Task 5: print what was called and what came back.
 
