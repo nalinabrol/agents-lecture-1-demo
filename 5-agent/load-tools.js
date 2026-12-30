@@ -7,7 +7,9 @@
 // Made a new tool file in tools/? Import it here, and add it to the list.
 
 import * as calculator from "./tools/calculator.js";
+import * as wikiSummary from "./tools/wiki_summary.js";
 
 export const tools = [
   calculator,
+  wikiSummary,
 ];
