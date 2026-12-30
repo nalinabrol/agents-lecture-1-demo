@@ -37,7 +37,10 @@ export async function runAgent(messages, tools, callModel = callLLM) {
   const input = JSON.parse(toolCall.function.arguments); // text -> object
   const result = await tool.run(input); // await, because some tools use fetch()
 
-  // TODO Task 5: print what was called and what came back.
+  // Print a trace of every tool call step and its result.
+  const step = 1;
+  console.log(`  [step ${step}] ${toolCall.function.name}(${toolCall.function.arguments})`);
+  console.log(`           -> ${result}`);
 
   // Give the result back. The id says which request it answers.
   messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
