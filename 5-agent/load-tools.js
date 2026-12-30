@@ -8,6 +8,9 @@
 
 import * as calculator from "./tools/calculator.js";
 
+import * as text_stats from "./tools/text_stats.js";
+
 export const tools = [
   calculator,
+  text_stats,
 ];
