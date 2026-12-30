@@ -7,7 +7,9 @@
 // Made a new tool file in tools/? Import it here, and add it to the list.
 
 import * as calculator from "./tools/calculator.js";
+import * as emiCalculator from "./tools/emi_calculator.js";
 
 export const tools = [
   calculator,
+  emiCalculator,
 ];
