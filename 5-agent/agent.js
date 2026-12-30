@@ -11,8 +11,17 @@ if (question === "") {
   process.exit();
 }
 
-// TODO Task 6: put a { role: "system" } message first in this list.
-const messages = [{ role: "user", content: question }];
+const SYSTEM_PROMPT = [
+  "You are a helpful assistant with access to tools.",
+  "- Use tools for exact math, dates and time, live data, and reading or saving notes.",
+  "- Answer normal conversational and general-knowledge questions directly without calling tools.",
+  '- If a tool returns a message starting with "Error:", fix the input and try the tool once more before giving up.',
+].join("\n");
+
+const messages = [
+  { role: "system", content: SYSTEM_PROMPT },
+  { role: "user", content: question },
+];
 
 const answer = await runAgent(messages, tools);
 console.log("\n" + answer);
