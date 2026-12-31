@@ -37,7 +37,8 @@ export async function runAgent(messages, tools, callModel = callLLM) {
           result = `Error: tool "${toolName}" failed: ${error.message}`;
         }
       }
-
+      console.log(`[step ${step + 1}] ${toolName}(${toolCall.function.arguments})`);
+      console.log(`         -> ${String(result)}`);
       messages.push({
         role: "tool",
         tool_call_id: toolCall.id,
