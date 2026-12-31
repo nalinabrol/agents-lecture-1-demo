@@ -15,35 +15,52 @@ export async function runAgent(messages, tools, callModel = callLLM) {
     byName[tool.definition.function.name] = tool;
   }
 
-  // TODO Task 1: repeat the steps below until the reply has no tool_calls.
-  // Stop after MAX_STEPS = 5 rounds, so it can never loop forever.
+  const MAX_STEPS = 5;
 
-  // Ask the model.
-  const reply = await callModel(messages, definitions);
-  messages.push(reply);
+  for (let step = 1; step <= MAX_STEPS; step++) {
+    // Ask the model.
+    const reply = await callModel(messages, definitions);
+    messages.push(reply);
 
-  // No tool asked for? Then this is the answer.
-  if (!reply.tool_calls) {
-    return reply.content;
+    // No tool asked for? Then this is the answer.
+    if (!reply.tool_calls || reply.tool_calls.length === 0) {
+      return reply.content;
+    }
+
+    // Handle every tool call in the reply, not just the first one.
+    for (const toolCall of reply.tool_calls) {
+      const toolName = toolCall.function.name;
+      let result;
+
+      if (!Object.hasOwn(byName, toolName)) {
+        const available = Object.keys(byName).join(", ");
+        result = `Error: there is no tool named "${toolName}". Available tools: ${available}`;
+      } else {
+        const tool = byName[toolName];
+        let input;
+        try {
+          input = JSON.parse(toolCall.function.arguments); // text -> object
+        } catch (err) {
+          result = `Error: invalid JSON arguments: ${err?.message ?? String(err)}`;
+        }
+
+        if (result === undefined) {
+          try {
+            result = String(await tool.run(input)); // await, because some tools use fetch()
+          } catch (err) {
+            result = `Error: tool "${toolName}" failed: ${err?.message ?? String(err)}`;
+          }
+        }
+      }
+
+      // Print a trace of every tool call step and its result.
+      console.log(`  [step ${step}] ${toolName}(${toolCall.function.arguments})`);
+      console.log(`           -> ${result}`);
+
+      // Give the result back. The id says which request it answers.
+      messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
+    }
   }
 
-  // TODO Task 2: this only runs the FIRST tool call. Run all of them.
-  const toolCall = reply.tool_calls[0];
-
-  // TODO Task 3: what if the model asks for a tool we don't have?
-  const tool = byName[toolCall.function.name];
-
-  // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
-  const input = JSON.parse(toolCall.function.arguments); // text -> object
-  const result = await tool.run(input); // await, because some tools use fetch()
-
-  // TODO Task 5: print what was called and what came back.
-
-  // Give the result back. The id says which request it answers.
-  messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
-
-  // Ask again, so the model can use the result in its answer.
-  const answer = await callModel(messages, definitions);
-  messages.push(answer);
-  return answer.content;
+  return "Error: reached MAX_STEPS (5) without a final answer.";
 }
