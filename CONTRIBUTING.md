@@ -14,6 +14,8 @@ Each issue has a `Part A`, `Part B` or `Part C` label. Click one on the issues p
 
 ## Steps for each task
 
+You don't need to claim an issue, just start working on it.
+
 1. **Fork** this repo on GitHub, then clone your fork.
 2. **Sync your fork** before every new task (the **Sync fork** button on GitHub), so you start from the latest class code.
 3. Make a new branch for the task, named after its number:
@@ -48,5 +50,3 @@ Everyone must complete **all 7** tasks, with one PR per task. In your **Task 7 P
 3. Tag **@xDarkPhoneix** in a comment once the links and screenshots are added.
 
 Your Task 7 branch must include your code from Tasks 1–6, so the full agent runs.
-
-> ⚠️ Never show your API key or `.env` file in a screenshot.
