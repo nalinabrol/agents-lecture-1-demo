@@ -1,7 +1,8 @@
-// THE AGENT LOOP. Right now it is demo 4: ONE round of tool calling.
-// Tasks 1 to 5 turn it into a real agent. Read ISSUES.md.
+// THE AGENT LOOP: ask the model -> run requested tools -> repeat until done.
 
 import { callLLM } from "../llm.js";
+
+const MAX_STEPS = 5;
 
 // messages: the conversation so far.
 // tools: the list from load-tools.js.
@@ -15,35 +16,64 @@ export async function runAgent(messages, tools, callModel = callLLM) {
     byName[tool.definition.function.name] = tool;
   }
 
-  // TODO Task 1: repeat the steps below until the reply has no tool_calls.
-  // Stop after MAX_STEPS = 5 rounds, so it can never loop forever.
+  for (let step = 1; step <= MAX_STEPS; step++) {
+    // Ask the model.
+    const reply = await callModel(messages, definitions);
+    messages.push(reply);
 
-  // Ask the model.
-  const reply = await callModel(messages, definitions);
-  messages.push(reply);
+    // No tool asked for? Then this is the final answer.
+    if (!reply.tool_calls || reply.tool_calls.length === 0) {
+      return reply.content;
+    }
 
-  // No tool asked for? Then this is the answer.
-  if (!reply.tool_calls) {
-    return reply.content;
+    // Run every tool call requested in this step.
+    for (const toolCall of reply.tool_calls) {
+      const name = toolCall.function.name;
+      const rawArgs =
+        typeof toolCall.function.arguments === "string"
+          ? toolCall.function.arguments
+          : JSON.stringify(toolCall.function.arguments || {});
+      const tool = Object.hasOwn(byName, name) ? byName[name] : undefined;
+      let result;
+
+      if (!tool) {
+        const availableTools = Object.keys(byName).join(", ") || "none";
+        result =
+          'Error: there is no tool named "' +
+          name +
+          '". Available tools: ' +
+          availableTools;
+      } else {
+        let input;
+        let parsed = false;
+
+        try {
+          input = JSON.parse(rawArgs === "" ? "{}" : rawArgs);
+          parsed = true;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          result = 'Error: invalid JSON arguments for "' + name + '": ' + message;
+        }
+
+        if (parsed) {
+          try {
+            const output = await tool.run(input);
+            result = String(output);
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            result = 'Error: tool "' + name + '" failed: ' + message;
+          }
+        }
+      }
+
+      // Print a trace of every tool call and its result.
+      console.log("  [step " + step + "] " + name + "(" + rawArgs + ")");
+      console.log("           -> " + result);
+
+      // Give the result back. The id says which request it answers.
+      messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
+    }
   }
 
-  // TODO Task 2: this only runs the FIRST tool call. Run all of them.
-  const toolCall = reply.tool_calls[0];
-
-  // TODO Task 3: what if the model asks for a tool we don't have?
-  const tool = byName[toolCall.function.name];
-
-  // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
-  const input = JSON.parse(toolCall.function.arguments); // text -> object
-  const result = await tool.run(input); // await, because some tools use fetch()
-
-  // TODO Task 5: print what was called and what came back.
-
-  // Give the result back. The id says which request it answers.
-  messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
-
-  // Ask again, so the model can use the result in its answer.
-  const answer = await callModel(messages, definitions);
-  messages.push(answer);
-  return answer.content;
+  return "Stopped after " + MAX_STEPS + " steps without reaching a final answer.";
 }
