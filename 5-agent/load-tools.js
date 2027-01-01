@@ -1,13 +1,10 @@
-// THE LIST OF TOOLS the agent can use.
-//
-// Every tool file exports two things (the same two halves as list_files in demo 4):
-//   definition -> the menu card the model reads
-//   run(input) -> the function OUR code runs
-//
-// Made a new tool file in tools/? Import it here, and add it to the list.
 
 import * as calculator from "./tools/calculator.js";
+import * as getJoke from "./tools/get_joke.js";
+import * as defineWord from "./tools/define_word.js";
 
 export const tools = [
   calculator,
+  getJoke,
+  defineWord,
 ];
