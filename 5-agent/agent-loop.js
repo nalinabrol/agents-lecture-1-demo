@@ -42,8 +42,13 @@ export async function runAgent(messages, tools, callModel = callLLM) {
 }
 
       // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
-      const input = JSON.parse(toolCall.function.arguments); // text -> object
-      const result = await tool.run(input); // await, because some tools use fetch()
+      let result;
+      try {
+        const input = JSON.parse(toolCall.function.arguments); // text -> object
+        result = String(await tool.run(input)); // await, because some tools use fetch()
+      } catch (e) {
+        result = `Error: tool "${toolCall.function.name}" failed: ${e.message}`;
+      }
 
       // TODO Task 5: print what was called and what came back.
 
