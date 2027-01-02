@@ -32,6 +32,14 @@ export async function runAgent(messages, tools, callModel = callLLM) {
     for (const toolCall of reply.tool_calls) {
       // TODO Task 3: what if the model asks for a tool we don't have?
       const tool = byName[toolCall.function.name];
+      if (!tool) {
+  messages.push({
+    role: "tool",
+    tool_call_id: toolCall.id,
+    content: `Error: there is no tool named "${toolCall.function.name}". Available tools: ${Object.keys(byName).join(", ")}.`,
+  });
+  continue;
+}
 
       // TODO Task 4: JSON.parse and tool.run can both throw an error. Catch them.
       const input = JSON.parse(toolCall.function.arguments); // text -> object
